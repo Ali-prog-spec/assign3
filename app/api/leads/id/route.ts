@@ -4,7 +4,7 @@ import { requireAuth } from "@/middleware/auth"
 import { logActivity } from "@/services/activityService"
 
 export async function GET(req: Request, { params }: any) {
-  const user = requireAuth(req)
+  const user = await requireAuth()
 
   await connectDB()
 
@@ -22,7 +22,7 @@ export async function GET(req: Request, { params }: any) {
   return Response.json(lead)
 }
 export async function DELETE(req: Request, { params }: any) {
-  const user = requireAuth(req)
+  const user = await requireAuth()
 
   if (user.role !== "admin") {
     return Response.json({ error: "Only admin can delete" }, { status: 403 })
@@ -35,7 +35,7 @@ export async function DELETE(req: Request, { params }: any) {
   return Response.json({ message: "Deleted" })
 }
 export async function PUT(req: Request, { params }: any) {
-  const user = requireAuth(req)
+  const user = await requireAuth()
   const body = await req.json()
 
   await connectDB()
@@ -57,7 +57,7 @@ export async function PUT(req: Request, { params }: any) {
     leadId: lead._id,
     action: "LEAD_UPDATED",
     userId: user.id,
-    metadata: body
+    details: JSON.stringify(body)
   })
 
   return Response.json(lead)
